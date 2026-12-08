@@ -23,18 +23,19 @@ jobs:
         run: |
           sed -i 's/android:label="[^"]*"/android:label="Góc nhìn 3D"/g' android/app/src/main/AndroidManifest.xml
 
-      - name: Prepare Icon & Install dependencies
+      - name: Install dependencies & Optional Icon
         run: |
-          mkdir -p assets/icon
-          if [ ! -f assets/icon/app_icon.png ]; then
-            FOUND=$(find . -maxdepth 3 -name "*.png" | head -n 1)
-            if [ -n "$FOUND" ]; then
-              cp "$FOUND" assets/icon/app_icon.png
-            fi
+          FOUND=$(find . -not -path "./android/*" -not -path "./.git/*" -iname "*.png" | head -n 1)
+          if [ -n "$FOUND" ]; then
+            mkdir -p assets/icon
+            cp "$FOUND" assets/icon/app_icon.png || true
+          else
+            sed -i '/app_icon.png/d' pubspec.yaml
+            sed -i '/assets:/d' pubspec.yaml
           fi
           flutter pub get
           if [ -f assets/icon/app_icon.png ]; then
-            dart run flutter_launcher_icons
+            dart run flutter_launcher_icons || true
           fi
 
       - name: Build Release APK
