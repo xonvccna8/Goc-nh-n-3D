@@ -17,7 +17,7 @@ jobs:
           channel: 'stable'
 
       - name: Initialize Android project files
-        run: flutter create --platforms=android .
+        run: flutter create --project-name goc_nhin_3d --platforms=android .
 
       - name: Set App Name to Góc nhìn 3D
         run: |
