@@ -22,8 +22,20 @@ jobs:
           flutter-version: '3.24.0'
           channel: 'stable'
 
+      - name: Locate user code before init
+        run: |
+          FOUND_DART=$(find . -not -path "./.git/*" -name "main.dart" | head -n 1)
+          if [ -z "$FOUND_DART" ]; then
+            echo "KHONG TIM THAY FILE main.dart TRONG KHO GITHUB!"
+            exit 1
+          fi
+          cp "$FOUND_DART" /tmp/user_main.dart
+
       - name: Initialize Android project files
         run: flutter create --project-name goc_nhin_3d --platforms=android .
+
+      - name: Restore user main.dart
+        run: cp /tmp/user_main.dart lib/main.dart
 
       - name: Set App Name to Góc nhìn 3D
         run: |
